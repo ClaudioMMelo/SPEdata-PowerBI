@@ -1,0 +1,113 @@
+// =====================================================================
+// Medidas DAX do dashboard SPEdata
+// Tabelas: metadados (1) -> dados (N), ligadas por idserie
+// =====================================================================
+
+
+// ---------- Coluna calculada (tabela dados) ----------
+// Usada na segmentacao de periodo (de um ano ate outro).
+// Em "Resumir por", escolher "Nenhum".
+Ano = YEAR(dados[data])
+
+
+// ---------- Cartoes principais ----------
+
+Último Valor =
+IF(
+    HASONEVALUE(metadados[idserie]),
+    VAR ultimaData = MAX(dados[data])
+    RETURN
+        CALCULATE(SUM(dados[valor]), dados[data] = ultimaData)
+)
+
+Valor Anterior =
+IF(
+    HASONEVALUE(metadados[idserie]),
+    VAR ultimaData = MAX(dados[data])
+    VAR dataAnterior = CALCULATE(MAX(dados[data]), dados[data] < ultimaData)
+    RETURN
+        CALCULATE(SUM(dados[valor]), dados[data] = dataAnterior)
+)
+
+Valor Ano Anterior =
+IF(
+    HASONEVALUE(metadados[idserie]),
+    VAR ultimaData = MAX(dados[data])
+    VAR dataAlvo = EDATE(ultimaData, -12)
+    RETURN
+        CALCULATE(SUM(dados[valor]), dados[data] = dataAlvo)
+)
+
+Data Último Valor =
+IF(HASONEVALUE(metadados[idserie]), MAX(dados[data]))
+
+
+// ---------- Mesmo mes do ano anterior ----------
+// Casa por ano e mes, entao funciona mesmo se o dia da data for diferente.
+
+Valor Mesmo Mês Ano Anterior =
+VAR ultimaData = MAX(dados[data])
+VAR alvo = EDATE(ultimaData, -12)
+VAR dataEncontrada =
+    CALCULATE(
+        MAX(dados[data]),
+        FILTER(
+            dados,
+            YEAR(dados[data]) = YEAR(alvo) && MONTH(dados[data]) = MONTH(alvo)
+        )
+    )
+RETURN
+    IF(
+        HASONEVALUE(metadados[idserie]),
+        CALCULATE(SUM(dados[valor]), dados[data] = dataEncontrada)
+    )
+
+
+// ---------- Variacoes ----------
+// O IF(NOT ISBLANK) evita o falso "-1" do DAX (BLANK() - 1 = -1)
+// quando nao ha serie selecionada.
+
+Variação vs Anterior =
+VAR atual = [Último Valor]
+VAR ant = [Valor Anterior]
+RETURN
+    IF(NOT ISBLANK(atual) && NOT ISBLANK(ant), atual - ant)
+
+Variação % vs Anterior =
+VAR atual = [Último Valor]
+VAR ant = [Valor Anterior]
+RETURN
+    IF(NOT ISBLANK(atual) && NOT ISBLANK(ant), DIVIDE(atual - ant, ABS(ant)))
+
+Variação vs Mesmo Mês Ano Anterior =
+VAR atual = [Último Valor]
+VAR anoAnt = [Valor Mesmo Mês Ano Anterior]
+RETURN
+    IF(NOT ISBLANK(atual) && NOT ISBLANK(anoAnt), atual - anoAnt)
+
+Variação % vs Mesmo Mês Ano Anterior =
+VAR atual = [Último Valor]
+VAR anoAnt = [Valor Mesmo Mês Ano Anterior]
+RETURN
+    IF(NOT ISBLANK(atual) && NOT ISBLANK(anoAnt), DIVIDE(atual - anoAnt, ABS(anoAnt)))
+
+
+// ---------- Grafico ----------
+// O grafico so mostra valores quando ha uma unica serie selecionada.
+
+Valor da Série =
+IF(
+    HASONEVALUE(metadados[idserie]),
+    SUM(dados[valor])
+)
+
+Aviso Série =
+IF(
+    HASONEVALUE(metadados[idserie]),
+    BLANK(),
+    "Selecione uma única série nos filtros para ver o gráfico"
+)
+
+// Titulo dinamico do grafico (Formatar visual > Geral > Titulo > fx > Valor do campo)
+Título Gráfico =
+SELECTEDVALUE(metadados[nome], "Selecione uma série")

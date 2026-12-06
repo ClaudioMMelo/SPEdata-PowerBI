@@ -150,4 +150,4 @@ O passo a passo completo está em [`docs/conexao-mysql-powerbi.md`](docs/conexao
 **Claudio Simões Pereira Miglio de Melo**
 Estudante de Ciência de Dados e Machine Learning
 
-[LinkedIn](COLE-AQUI-O-LINK-DO-SEU-PERFIL)
+[LinkedIn](www.linkedin.com/in/claudio-melo-6b5033389)

@@ -1,0 +1,52 @@
+# Conexão MySQL + Power BI (Windows)
+
+## 1. Instalar
+
+1. **Visual C++ Redistributable (x64)**, exigido pelo instalador do MySQL
+2. **MySQL Community Server** (instalador MSI): tipo *Typical*, porta `3306`, senha do `root`
+3. **MySQL Workbench**
+4. **MySQL Connector/NET** (driver que o Power BI usa)
+5. **Power BI Desktop**
+
+
+## 2. Criar o banco e importar os dados
+
+No Workbench, crie o banco:
+
+```sql
+CREATE DATABASE IF NOT EXISTS spedata;
+```
+
+No **Prompt de Comando** (não no PowerShell, que não aceita o operador `<`), ajustando os caminhos:
+
+```
+"C:\Program Files\MySQL\MySQL Server 26.10\bin\mysql.exe" -u root -p spedata < "C:\caminho\do\arquivo\SPEdata.sql"
+```
+
+Confira a importação:
+
+```sql
+SELECT COUNT(*) FROM spedata.dados;
+SELECT COUNT(*) FROM spedata.metadados;
+```
+
+## 3. Conectar o Power BI
+
+1. **Página Inicial → Obter dados → Mais... → Banco de dados MySQL**
+2. Servidor: `localhost` · Banco de dados: `spedata` · Modo: **Importar**
+3. Credenciais, aba **Banco de dados**: usuário e senha
+4. Marcar `dados` e `metadados` e clicar em **Carregar**
+5. Na aba **Modelo**, conferir a relação `metadados[idserie]` → `dados[idserie]` (um para muitos, filtro único)
+
+Para trocar de banco local para um servidor: **Transformar dados → Configurações da fonte de dados → Alterar origem**.
+
+## 4. Problemas comuns
+
+| Mensagem ou sintoma | Causa provável |
+|---|---|
+| Instalador pede *Visual Studio 2019 x64 Redistributable* | Instalar o Visual C++ Redistributable |
+| Operador `<` reservado para uso futuro | O comando foi rodado no PowerShell; use o Prompt de Comando |
+| Não foi possível autenticar com as credenciais fornecidas | Senha do MySQL diferente da salva no `.pbix`; editar as credenciais |
+| Driver/conector não encontrado | Instalar o Connector/NET e reiniciar o Power BI |
+| `Unknown database` | Criar o banco antes de importar |
+| Não consegue conectar ao servidor | Serviço do MySQL parado (`services.msc`) ou endereço incorreto |

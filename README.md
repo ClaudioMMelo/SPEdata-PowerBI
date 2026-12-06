@@ -7,7 +7,6 @@
 
 Dashboard interativo em Power BI construído sobre o **SPEdata**, um banco MySQL com séries econômicas tratadas de várias organizações (IBGE, CNI, FGV e outras). Qualquer pessoa escolhe a série que procura por filtros e vê a evolução em gráfico, junto com indicadores de variação, **sem escrever uma linha de SQL**.
 
-![Dashboard SPEdata](assets/screenshots/dashboard.png)
 
 ## Sumário
 

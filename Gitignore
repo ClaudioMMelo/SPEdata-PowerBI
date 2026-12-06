@@ -1,0 +1,25 @@
+# --- Credenciais ---
+.env
+*.env
+
+# --- Dumps do banco com dados e backups ---
+# (o arquivo database/schema.sql, so com a estrutura, e liberado)
+*.sql
+!database/schema.sql
+
+# --- Power BI ---
+# O .pbix guarda uma copia dos dados importados e pode passar de 100 MB.
+# Remova a linha abaixo apenas se os dados forem publicos e o arquivo for pequeno.
+*.pbix
+# Cache e configuracoes locais do Power BI
+.pbi/
+cache.abf
+localSettings.json
+
+# --- Sistema e editores ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+__pycache__/
+*.pyc
